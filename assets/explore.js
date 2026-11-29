@@ -81,9 +81,23 @@ function explore(doc, data, state) {
     set("ex-metric-note",tr(...notes[key]));
     return values;
   }
-  function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();residuals()}
-  for(const id of ["ex-x","ex-pa","ex-pb","ex-px","ex-ra","ex-dx","ex-cx","ex-da","ex-db","ex-c"])$(id).oninput=update;
-  for(const id of ["ex-constant","ex-linear","ex-quadratic","ex-metric"])$(id).onchange=update;
+
+  function inspectPoint(){
+    const {a,b}=state(),i=Number($("ex-point").value),[x,y]=data[i],pred=a*x+b,e=y-pred;
+    set("ex-point-eq",`e = ${nice(y)} − (${nice(pred)}) = ${nice(e)}`);
+    set("ex-point-note",Math.abs(e)<1e-10?tr("観測値と予測値が一致します。","Observation matches prediction."):e>0?tr("正の残差：過小予測です。","Positive residual: underprediction."):tr("負の残差：過大予測です。","Negative residual: overprediction."));
+    const lo=Math.min(-2,pred,a*6+b,b),hi=Math.max(12,pred,a*6+b,b),ymin=Math.floor(lo/4)*4,ymax=Math.ceil(hi/4)*4;
+    plot("ex-point-plot",{ymin,ymax,yticks:Array.from({length:5},(_,k)=>Math.round((ymin+(ymax-ymin)*k/4)*100)/100)},(X,Y)=>curve(X,Y,t=>a*t+b)+obs(X,Y)+line(X(x),Y(y),X(x),Y(pred),orange,3,"4 3")+dot(X(x),Y(y),blue,7)+dot(X(x),Y(pred),teal,5));
+  }
+  function spaces(){
+    const aa=get("ex-sa"),bb=get("ex-sb");
+    set("ex-sav",nice(aa));set("ex-sbv",nice(bb));set("ex-space-eq",`ŷ = ${eq(aa,bb)}  ↔  (a,b) = (${nice(aa)}, ${nice(bb)})`);
+    plot("ex-input-space",{ymin:-6,ymax:20,yticks:[-4,0,4,8,12,16,20]},(X,Y)=>curve(X,Y,t=>aa*t+bb)+obs(X,Y));
+    plot("ex-param-space",{xmin:-.5,xmax:2.5,ymin:-2,ymax:4,xticks:[-.5,0,.5,1,1.5,2,2.5],yticks:[-2,-1,0,1,2,3,4],xname:"a",yname:"b"},(X,Y)=>line(X(aa),Y(-2),X(aa),Y(bb),orange,2,"4 3")+line(X(-.5),Y(bb),X(aa),Y(bb),orange,2,"4 3")+dot(X(aa),Y(bb),orange,6));
+  }
+  function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();residuals();inspectPoint();spaces()}
+  for(const id of ["ex-x","ex-pa","ex-pb","ex-px","ex-ra","ex-dx","ex-cx","ex-da","ex-db","ex-c","ex-sa","ex-sb"])$(id).oninput=update;
+  for(const id of ["ex-constant","ex-linear","ex-quadratic","ex-metric","ex-point"])$(id).onchange=update;
   $("ex-preset").onclick=()=>{$("ex-pa").value=1;$("ex-pb").value=1;$("ex-px").value=3;update()};
   $("ex-hours").onclick=()=>{minutes=false;update()};$("ex-minutes").onclick=()=>{minutes=true;update()};
   $("ex-raw").onclick=()=>{standard=false;update()};$("ex-std").onclick=()=>{standard=true;update()};
