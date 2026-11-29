@@ -23,6 +23,15 @@ def main():
         page.locator("#ex-a-number").fill("1.1")
         page.locator("#ex-a-number").press("Tab")
         assert "1.100" == page.locator("#av").inner_text()
+        handle = page.locator('#scatter [data-drag-param="b"]')
+        handle.scroll_into_view_if_needed()
+        box = handle.bounding_box()
+        old_b = page.locator("#bv").inner_text()
+        page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        page.mouse.down()
+        page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2 - 15, steps=5)
+        page.mouse.up()
+        assert page.locator("#bv").inner_text() != old_b
         page.locator("#adv-resample").click()
         page.locator("#lang").click()
         assert page.locator("html").get_attribute("lang") == "en"
