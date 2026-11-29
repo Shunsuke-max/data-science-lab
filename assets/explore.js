@@ -1,5 +1,5 @@
 /* Bilingual Explore labs; existing regression state is shared by the residual table. */
-function explore(doc, data, state) {
+function explore(doc, data, state, setModel) {
   const $=id=>doc.getElementById(id);
   const blue="#315c9e",teal="#087e83",orange="#b75a16",purple="#8552b1",gray="#64748b";
   const get=id=>Number($(id).value);
@@ -78,7 +78,7 @@ function explore(doc, data, state) {
     const values={mse,mae:sums[1]/n,sse:sums[2],sum:sums[0],rmse:Math.sqrt(mse)};
     set("ex-metric-value",`${key==="sum"?"Σe":key.toUpperCase()} = ${nice(values[key],3)}`);
     const notes={mse:["平均二乗残差","Mean squared residual"],mae:["平均絶対残差","Mean absolute residual"],sse:["二乗残差の総和","Sum of squared residuals"],sum:["正負が相殺されるため、精度指標には不適切","Signed errors cancel; not a valid accuracy measure"],rmse:["出力と同じ単位の二乗平均平方根誤差","Root mean squared error in output units"]};
-    set("ex-metric-note",tr(...notes[key]));
+    set("ex-metric-note",tr(...notes[key]));set("ex-measure-chart",tr("MSE最小：0.560 / MAE 0.560 ｜ MAE最小：0.500 / MSE 0.575","Minimum MSE: 0.560 / MAE 0.560 | Minimum MAE: 0.500 / MSE 0.575"));
     return values;
   }
 
@@ -90,21 +90,29 @@ function explore(doc, data, state) {
     plot("ex-point-plot",{ymin,ymax,yticks:Array.from({length:5},(_,k)=>Math.round((ymin+(ymax-ymin)*k/4)*100)/100)},(X,Y)=>curve(X,Y,t=>a*t+b)+obs(X,Y)+line(X(x),Y(y),X(x),Y(pred),orange,3,"4 3")+dot(X(x),Y(y),blue,7)+dot(X(x),Y(pred),teal,5));
   }
   function spaces(){
-    const aa=get("ex-sa"),bb=get("ex-sb");
+    const {a:aa,b:bb}=state(); $("ex-sa").value=aa;$("ex-sb").value=bb;
     set("ex-sav",nice(aa));set("ex-sbv",nice(bb));set("ex-space-eq",`ŷ = ${eq(aa,bb)}  ↔  (a,b) = (${nice(aa)}, ${nice(bb)})`);
     plot("ex-input-space",{ymin:-6,ymax:20,yticks:[-4,0,4,8,12,16,20]},(X,Y)=>curve(X,Y,t=>aa*t+bb)+obs(X,Y));
     plot("ex-param-space",{xmin:-.5,xmax:2.5,ymin:-2,ymax:4,xticks:[-.5,0,.5,1,1.5,2,2.5],yticks:[-2,-1,0,1,2,3,4],xname:"a",yname:"b"},(X,Y)=>line(X(aa),Y(-2),X(aa),Y(bb),orange,2,"4 3")+line(X(-.5),Y(bb),X(aa),Y(bb),orange,2,"4 3")+dot(X(aa),Y(bb),orange,6));
   }
-  function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();residuals();inspectPoint();spaces()}
-  for(const id of ["ex-x","ex-pa","ex-pb","ex-px","ex-ra","ex-dx","ex-cx","ex-da","ex-db","ex-c","ex-sa","ex-sb"])$(id).oninput=update;
-  for(const id of ["ex-constant","ex-linear","ex-quadratic","ex-metric","ex-point"])$(id).onchange=update;
+  function updateShared(){residuals();inspectPoint();spaces()} function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();updateShared()}
+  for(const [ids,fn] of [[["ex-x"],observe],[["ex-pa","ex-pb","ex-px"],prediction],[["ex-ra","ex-dx","ex-cx"],rates],[["ex-da","ex-db"],sensitivity],[["ex-c"],coordinates]])for(const id of ids)$(id).oninput=fn;
+  for(const id of ["ex-constant","ex-linear","ex-quadratic"])$(id).onchange=models;$("ex-metric").onchange=residuals;$("ex-point").onchange=inspectPoint;
+  $("ex-sa").oninput=()=>setModel(Number($("ex-sa").value),state().b);$("ex-sb").oninput=()=>setModel(state().a,Number($("ex-sb").value));
   $("ex-preset").onclick=()=>{$("ex-pa").value=1;$("ex-pb").value=1;$("ex-px").value=3;update()};
   $("ex-hours").onclick=()=>{minutes=false;update()};$("ex-minutes").onclick=()=>{minutes=true;update()};
   $("ex-raw").onclick=()=>{standard=false;update()};$("ex-std").onclick=()=>{standard=true;update()};
   $("ex-reveal").onclick=()=>{revealed=!revealed;update()};
   update();
-  return {update,residuals};
+  return {update,updateShared,residuals};
 }
-const exploreLabs = explore(document,data,()=>({a,b,lang}));
+const exploreLabs = explore(document,data,()=>({a,b,lang}),set);
 const baseRender = render;
-render = function(){baseRender();exploreLabs.update();};
+let lastLang=lang;
+function renderGradient(){const ga=2/n*data.reduce((s,[x,y])=>s+x*(a*x+b-y),0),gb=2/n*data.reduce((s,[x,y])=>s+(a*x+b-y),0);document.getElementById("ex-grad-info").textContent="∇L = ("+ga.toFixed(4)+", "+gb.toFixed(4)+") · L − L* = "+Math.max(0,loss(a,b)-loss(oa,ob)).toExponential(3);}
+render = function(){baseRender();if(lastLang!==lang){lastLang=lang;exploreLabs.update()}else exploreLabs.updateShared();renderGradient();};
+document.getElementById("ex-lad").onclick=()=>set(1.25,.75);
+document.getElementById("ex-return").onclick=()=>set(.7,1);
+document.getElementById("ex-opt-reset").onclick=()=>set(.7,1);
+document.getElementById("ex-back").onclick=()=>{if(hist.length>1){hist.pop();[a,b]=hist.at(-1);stopped=false;stopReason="";render()}};
+render();
