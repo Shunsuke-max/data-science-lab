@@ -9,10 +9,13 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto((ROOT / "index.html").as_uri())
+        assert not errors, errors
         assert page.locator("#mse").inner_text() == "2.750"
         page.locator("#optimal").click()
         assert page.locator("#mse").inner_text() == "0.560"
-        assert "(1.20, 0.80)" in page.locator("#ex-space-eq").inner_text()
+        page.locator("#ex-space-eq").evaluate("(el) => el.closest('details').open = true")
+        assert "(1.20, 0.80)" in page.locator("#ex-space-eq").text_content(), (page.locator("#ex-space-eq").text_content(), errors)
+        assert not errors, errors
         page.locator("#ex-lad").click()
         assert page.locator("#mse").inner_text() == "0.575"
         page.locator("#ex-metric").select_option("mae")
@@ -28,7 +31,7 @@ def main():
         assert page.locator("body").evaluate("(el) => el.classList.contains('presentation-mode')")
         page.locator("#adv-present").click()
         page.set_viewport_size({"width": 375, "height": 812})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.evaluate("({width:document.documentElement.scrollWidth, viewport:innerWidth, overflow:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+2).slice(0,12).map(e=>[e.tagName,e.id,e.className.toString()])})")
         assert not errors, errors
         browser.close()
 if __name__ == "__main__":
