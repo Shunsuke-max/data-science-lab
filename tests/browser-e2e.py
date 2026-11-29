@@ -2,6 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
+SHOTS = ROOT / "visual-review"
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -13,6 +14,10 @@ def main():
         assert page.locator("#mse").inner_text() == "2.750"
         page.locator("#optimal").click()
         assert page.locator("#mse").inner_text() == "0.560"
+        assert page.locator("#ed-mse").inner_text() == "0.560"
+        assert page.locator("#ed-sse").inner_text() == "2.800"
+        assert page.locator("#ed-residual").inner_text() == "-1.40"
+        assert page.locator("#ed-measure-plot polyline").count() == 3
         page.locator("#ex-space-eq").evaluate("(el) => el.closest('details').open = true")
         assert "(1.20, 0.80)" in page.locator("#ex-space-eq").text_content(), (page.locator("#ex-space-eq").text_content(), errors)
         assert not errors, errors
@@ -54,6 +59,25 @@ def main():
         page.locator("#adv-present").click()
         page.set_viewport_size({"width": 375, "height": 812})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.evaluate("({width:document.documentElement.scrollWidth, viewport:innerWidth, overflow:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+2).slice(0,12).map(e=>[e.tagName,e.id,e.className.toString()])})")
+        assert not errors, errors
+        # Screenshots are review evidence, not a claim of human visual approval.
+        SHOTS.mkdir(exist_ok=True)
+        page.locator("#lang").click()
+        page.locator("#reset").click()
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.evaluate("window.scrollTo(0,0)")
+        page.screenshot(path=str(SHOTS / "01-desktop-intro.png"))
+        for id in ("move-line", "measure", "inference", "generalization"):
+            page.locator("#" + id).screenshot(path=str(SHOTS / ("desktop-" + id + ".png")))
+        for width in (320, 375, 768):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, page.evaluate("document.documentElement.scrollWidth"))
+        page.set_viewport_size({"width": 375, "height": 812})
+        page.locator("#residual-table").screenshot(path=str(SHOTS / "mobile-residual.png"))
+        page.locator("#inference").screenshot(path=str(SHOTS / "mobile-inference.png"))
+        # Validate labels and all links to lesson sections.
+        assert page.evaluate("""[...document.querySelectorAll('input,select')].every(el => el.labels.length > 0 || el.hasAttribute('aria-label'))""")
+        assert page.evaluate("""[...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))""")
         assert not errors, errors
         browser.close()
 if __name__ == "__main__":
