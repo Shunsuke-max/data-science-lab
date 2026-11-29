@@ -26,3 +26,11 @@ console.log('Pure math kernel: quantiles, rank, exact fit, intervals and reprodu
  near(n.a,1.00211681802045);near(n.b,-.262323073774029);
  near(S.metrics(S.NIST,n.a,n.b).mse*36,26.6173985294224,1e-7);
 }
+
+{
+ const S=require('../assets/studio.js');
+ const z=S.biasVariance(8,0,2);near(z.bias2,0);near(z.variance,0);near(z.risk,0);
+ const v=S.biasVariance(8,1,1);assert(v.bias2>0&&v.variance>0);near(v.risk,v.bias2+v.variance+v.noise);
+ assert.deepEqual(S.biasVariance(8,1,1),v);
+ for(const offset of [-2,0,2])near(S.rankCoefficients(1.2,offset).reduce((a,b)=>a+b),1.2);
+}
