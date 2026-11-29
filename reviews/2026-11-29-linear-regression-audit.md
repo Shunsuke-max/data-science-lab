@@ -11,7 +11,7 @@ Review the current website, mathematical derivations, visualizations, bilingual 
 | B03 | Every input redraws all figures | local input only redraws related experiment | implemented for range and selector events; some reset and language events intentionally refresh all |
 | B04 | Metric selector implies new optimizer | explicitly distinguish metric from objective, compare OLS/LAD | implemented, mock verified |
 | B05 | Data/line clipping | dynamic main scatter; outside parameter domain explicit | partially addressed; browser visual audit pending |
-| B06 | Test only covers first inline script | integrated test loads all scripts | implemented; independent real-browser execution pending |
+| B06 | Test only covers first inline script | integrated test loads all scripts | implemented; integrated mock and Chromium CI passed |
 
 ## Educational backlog
 | Area / original IDs | Implemented in this revision | Remaining / follow-up |
@@ -28,7 +28,7 @@ Review the current website, mathematical derivations, visualizations, bilingual 
 | Instructor | 90-minute bilingual teaching guide, prompts and teach-back rubric, presentation mode | expanded question bank, delivery trial, real student assessment |
 
 ## Verification
-Mock-DOM checks cover initial and optimal MSE, LAD comparison, shared parameter state, local updates, numeric parameter entry, gradient-descent convergence and divergence, undo, bilingual switch, zero-noise sample, exact interpolation and orthogonality. Real Chromium and notebook checks are supplied for CI; do not mark them passed until the workflow reports success.
+Mock-DOM checks cover initial and optimal MSE, LAD comparison, shared parameter state, local updates, numeric parameter entry, gradient-descent convergence and divergence, undo, bilingual switch, zero-noise sample, exact interpolation and orthogonality. GitHub Actions run 46256623947 completed successfully: Python unittest, integrated Node mock DOM, real Chromium interaction test (including 375px viewport overflow check), and Notebook execution. The first Chromium assertion failed while the parameter-space disclosure was closed; after opening it before the assertion, the full workflow passed. Human visual review and live Pages verification are still pending.
 
 ## Definition of done
 - Mathematical claims supported by derivations or reproducible calculations.
@@ -36,3 +36,6 @@ Mock-DOM checks cover initial and optimal MSE, LAD comparison, shared parameter 
 - Tested interaction and accessibility on desktop and mobile, no uncaught browser errors.
 - Teaching prompts evaluate explanation and transfer, not merely visits.
 - No nonpublic course assets or student data.
+
+## Delivery
+PR #2 merged at a83d1391ea4488036f37cef04f2eafd1ec26c54c. CI: https://github.com/Shunsuke-max/data-science-lab/actions/runs/46256623947
