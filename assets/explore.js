@@ -91,14 +91,15 @@ function explore(doc, data, state, setModel) {
   }
   function spaces(){
     const {a:aa,b:bb}=state(); $("ex-sa").value=aa;$("ex-sb").value=bb;
-    set("ex-sav",nice(aa));set("ex-sbv",nice(bb));set("ex-space-eq",`ŷ = ${eq(aa,bb)}  ↔  (a,b) = (${nice(aa)}, ${nice(bb)})`);
+    set("ex-sav",nice(aa));set("ex-sbv",nice(bb));set("ex-space-eq",`ŷ = ${eq(aa,bb)}  ↔  (a,b) = (${nice(aa)}, ${nice(bb)})`+(aa<-.5||aa>2.5||bb< -2||bb>4?tr("（表示範囲外）"," (outside plot range)"):""));
     plot("ex-input-space",{ymin:-6,ymax:20,yticks:[-4,0,4,8,12,16,20]},(X,Y)=>curve(X,Y,t=>aa*t+bb)+obs(X,Y));
     plot("ex-param-space",{xmin:-.5,xmax:2.5,ymin:-2,ymax:4,xticks:[-.5,0,.5,1,1.5,2,2.5],yticks:[-2,-1,0,1,2,3,4],xname:"a",yname:"b"},(X,Y)=>line(X(aa),Y(-2),X(aa),Y(bb),orange,2,"4 3")+line(X(-.5),Y(bb),X(aa),Y(bb),orange,2,"4 3")+dot(X(aa),Y(bb),orange,6));
   }
-  function updateShared(){residuals();inspectPoint();spaces()} function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();updateShared()}
+  function updateShared(){residuals();inspectPoint();spaces();$("ex-a-number").value=state().a;$("ex-b-number").value=state().b} function update(){observe();models();prediction();rates();sensitivity();coordinates();cancellation();updateShared()}
   for(const [ids,fn] of [[["ex-x"],observe],[["ex-pa","ex-pb","ex-px"],prediction],[["ex-ra","ex-dx","ex-cx"],rates],[["ex-da","ex-db"],sensitivity],[["ex-c"],coordinates]])for(const id of ids)$(id).oninput=fn;
   for(const id of ["ex-constant","ex-linear","ex-quadratic"])$(id).onchange=models;$("ex-metric").onchange=residuals;$("ex-point").onchange=inspectPoint;
   $("ex-sa").oninput=()=>setModel(Number($("ex-sa").value),state().b);$("ex-sb").oninput=()=>setModel(state().a,Number($("ex-sb").value));
+  for(const [id,lo,hi,key] of [["ex-a-number",-.5,2.5,"a"],["ex-b-number",-2,4,"b"]])$(id).onchange=()=>{const v=Number($(id).value),s=state();if($(id).value!==""&&Number.isFinite(v)&&v>=lo&&v<=hi)setModel(key==="a"?v:s.a,key==="b"?v:s.b);else $(id).value=s[key];};
   $("ex-preset").onclick=()=>{$("ex-pa").value=1;$("ex-pb").value=1;$("ex-px").value=3;update()};
   $("ex-hours").onclick=()=>{minutes=false;update()};$("ex-minutes").onclick=()=>{minutes=true;update()};
   $("ex-raw").onclick=()=>{standard=false;update()};$("ex-std").onclick=()=>{standard=true;update()};
