@@ -46,3 +46,7 @@ Implemented on the statistical-learning-labs branch: Gaussian and Laplace negati
 **Verification:** pure numerical and five-script mock DOM checks passed during development. Real Chromium and CI results are recorded separately after completion.
 
 **Still open:** fully centralized translation/fixtures and pure numerical architecture; systematic visual/accessibility audit across browsers and assistive technology; full mathematical typesetting; interactive rank-deficient/pseudoinverse and multivariate contribution labs; learner evaluation; licensing decision; additional real-world examples; actual deployment verification. No claim of completing every original backlog item.
+
+### Second cycle delivery
+PR #3 merged at 33a339fd85253441659b711f24cbd9e5af5d1fb9. GitHub Actions run 46257823361 completed successfully: Python unittest, pure math kernel tests, integrated mock DOM, Chromium browser operations (including drag, statistical controls, playback and 375px overflow), and Notebook execution. Live GitHub Pages retrieval failed in the available web tool; deployment and human visual review remain unverified.
+CI: https://github.com/Shunsuke-max/data-science-lab/actions/runs/46257823361
