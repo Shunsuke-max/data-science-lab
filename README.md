@@ -14,7 +14,7 @@
 6. 意思決定：因果推論、ビジネス分析、MLOps
 
 ## 実行
-`index.html` をブラウザで開く。初版は外部依存・サーバー不要の静的HTML。教材の規模が大きくなったらAstro等に移行する。
+`index.html` をブラウザで開く。ブラウザ教材は外部依存・サーバー不要の静的HTML/CSS/JavaScript。描画と数値ロジックを段階的に分離しています。
 
 Python: `python -m unittest discover -s tests -v`（標準ライブラリのみ）。NotebookはNumPy、Matplotlib、scikit-learnを使用。
 
@@ -25,3 +25,21 @@ Python: `python -m unittest discover -s tests -v`（標準ライブラリのみ�
 すべて独自作成。非公開講義・課題・個人情報を含めない。データは合成データまたは出典・ライセンスが明確なもの。各教材で数式・実装・可視化の整合性を検証する。
 
 Node.js smoke check: `node tests/browser-smoke.cjs` (mock DOM; not a real browser).
+
+## 教材の構造
+- `assets/regression.js`: 回帰、MSE、勾配降下法と共有状態
+- `assets/explore.js`: 基本実験、残差、座標変換
+- `assets/advanced.js`: データ生成、補間、損失、幾何学、診断、講義表示
+- `assets/styles.css`: 共通表示
+- [講師用ガイド](teaching/02-teaching-guide.md)
+- [品質監査と改善トラッカー](reviews/2026-11-29-linear-regression-audit.md)
+
+## 品質チェック
+```sh
+python -m unittest discover -s tests -v
+node tests/browser-smoke.cjs
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+python tests/browser-e2e.py
+```
+CIはPython・模擬DOM・Chromium・Notebookの検証を実行する構成。公開教材の表示はGitHub Pagesに依存します。進捗表示は訪問した節の記録であり、理解度の評価ではありません。

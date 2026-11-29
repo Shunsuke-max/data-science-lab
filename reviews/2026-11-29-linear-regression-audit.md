@@ -1,0 +1,38 @@
+# Linear regression quality audit and implementation tracker
+
+## Scope
+Review the current website, mathematical derivations, visualizations, bilingual content, instructor materials, Python and notebook code, and tests. This tracker distinguishes implemented code from verified outcomes and future work. No learner usability study or actual live-site assessment has been performed in this change.
+
+## Confirmed issues and acceptance criteria
+| ID | Finding | Acceptance criterion | Status |
+|---|---|---|---|
+| B01 | Iteration cap mislabeled as divergence | convergence, limit, numerical failure separated | implemented, mock verified |
+| B02 | Shared model and parameter space disagree | model edits and optimum update both views | implemented, mock verified |
+| B03 | Every input redraws all figures | local input only redraws related experiment | implemented for range and selector events; some reset and language events intentionally refresh all |
+| B04 | Metric selector implies new optimizer | explicitly distinguish metric from objective, compare OLS/LAD | implemented, mock verified |
+| B05 | Data/line clipping | dynamic main scatter; outside parameter domain explicit | partially addressed; browser visual audit pending |
+| B06 | Test only covers first inline script | integrated test loads all scripts | implemented; independent real-browser execution pending |
+
+## Educational backlog
+| Area / original IDs | Implemented in this revision | Remaining / follow-up |
+|---|---|---|
+| E01–E08 data basics | row–point correspondence, features/target, observed/unseen, simulated population | real context examples and detailed sampling explanation |
+| E09–E15 model choice | coefficients, training loss, prediction at x=6, exact nonuniqueness demo, linear-in-coefficients clarification | nonlinear data preset and train/test model-family comparison |
+| E16–E22 parameters | signed slope slider, sensitivity, numeric inputs, unit changes | decomposed ax+b, direct manipulation, multivariable interactive example |
+| S01–S12 statistics | seeded sample, n/σ, true mean, fitted line, error vs residual, estimator distinction, outlier influence | conditional distribution, sampling distribution, confidence/prediction intervals, misspecification and held-out evaluation |
+| M01–M12 loss | cancellation, absolute/squared/Huber curves, MAE vs MSE optima, RMSE units, pointwise table | area view, interactive residual cancellation, likelihood derivations, empirical vs expected risk lab |
+| G01–G12 geometry | design matrix, prediction vector, orthogonal coordinate visualization, normal equations, rank and QR/SVD notes | interactive basis/rank examples, multicollinearity, pseudoinverse |
+| O01–O15 optimization | convergence status, gradient values, excess loss, reset/undo, computed contour comparison, learning-rate threshold | main landscape legend/contours/3D, gradient arrow, playback and initial-condition comparisons |
+| U01–U20 UI | sticky navigation, section anchors, language preference, visited sections, numeric inputs, presentation, some focus styles | full bilingual and accessibility audit, direct graph manipulation, math typesetting, mobile visual testing |
+| T01–T15 engineering | CSS and regression JS separated, local render functions, deterministic simulation, development requirements and teaching guide | shared pure numerical package, Astro/TypeScript migration decision, fixture and translation extraction, dependency lock, license |
+| Instructor | 90-minute bilingual teaching guide, prompts and teach-back rubric, presentation mode | expanded question bank, delivery trial, real student assessment |
+
+## Verification
+Mock-DOM checks cover initial and optimal MSE, LAD comparison, shared parameter state, local updates, numeric parameter entry, gradient-descent convergence and divergence, undo, bilingual switch, zero-noise sample, exact interpolation and orthogonality. Real Chromium and notebook checks are supplied for CI; do not mark them passed until the workflow reports success.
+
+## Definition of done
+- Mathematical claims supported by derivations or reproducible calculations.
+- Every displayed graph reflects its source calculation and has labels/units/legend where relevant.
+- Tested interaction and accessibility on desktop and mobile, no uncaught browser errors.
+- Teaching prompts evaluate explanation and transfer, not merely visits.
+- No nonpublic course assets or student data.
