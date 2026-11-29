@@ -32,7 +32,7 @@ function explore(doc, data, state, setModel) {
     plot("ex-observe",{},(X,Y)=>`<rect x="${X(1)}" y="${Y(10)}" width="${X(5)-X(1)}" height="${Y(0)-Y(10)}" fill="${teal}" opacity=".05"/>`+obs(X,Y)+line(X(x),28,X(x),248,orange,2,"4 3")+(found?`<circle cx="${X(x)}" cy="${Y(found[1])}" r="9" fill="none" stroke="${orange}" stroke-width="2"/>`:text(X(x),Y(5),"?", "middle",orange)));
   }
   function models(){
-    plot("ex-models",{ymin:-2,ymax:12,yticks:[-2,0,2,4,6,8,10,12]},(X,Y)=>( $("ex-constant").checked?curve(X,Y,()=>4.4,gray,"5 4"):"") + ($("ex-linear").checked?curve(X,Y,x=>1.2*x+.8):"") + ($("ex-quadratic").checked?curve(X,Y,x=>4.4-2/7+1.2*(x-3)+(x-3)**2/7,purple):"")+obs(X,Y));
+    plot("ex-models",{ymin:-2,ymax:12,yticks:[-2,0,2,4,6,8,10,12]},(X,Y)=>( $("ex-constant").checked?curve(X,Y,()=>4.4,gray,"5 4"):"") + ($("ex-linear").checked?curve(X,Y,x=>1.2*x+.8):"") + ($("ex-quadratic").checked?curve(X,Y,x=>4.4-2/7+1.2*(x-3)+(x-3)**2/7,purple,"5 3"):"")+obs(X,Y));
   }
   const signedPlot={ymin:-12,ymax:12,yticks:[-12,-8,-4,0,4,8,12]};
   function prediction(){
@@ -46,7 +46,7 @@ function explore(doc, data, state, setModel) {
     set("ex-rav",nice(a,1));set("ex-dxv",nice(dx,1));set("ex-rate-eq",`Δŷ = ${nice(a,1)} × ${nice(dx,1)} = ${nice(a*dx)}`);
     plot("ex-rate",signedPlot,(X,Y)=>curve(X,Y,x=>a*x+1)+line(X(1),Y(y1),X(1+dx),Y(y1),blue,3)+line(X(1+dx),Y(y1),X(1+dx),Y(y2),orange,3)+dot(X(1),Y(y1),teal)+dot(X(1+dx),Y(y2),teal)+text(X(1+dx/2),Y(y1)+15,"Δx","middle",blue)+text(X(1+dx)+8,(Y(y1)+Y(y2))/2,"Δŷ","start",orange));
     const x=get("ex-cx"),q=x=>.2*x*x;set("ex-cxv",nice(x,1));set("ex-curve-eq",`Δŷ (ŷ=x) = 1.00; Δŷ (ŷ=0.2x²) = ${nice(q(x+1)-q(x))}`);
-    plot("ex-curve",{ymax:8,yticks:[0,2,4,6,8]},(X,Y)=>curve(X,Y,t=>t)+curve(X,Y,q,purple)+[t=>t,q].map((f,i)=>line(X(x),Y(f(x)),X(x+1),Y(f(x)),i?purple:teal,2,"3 3")+line(X(x+1),Y(f(x)),X(x+1),Y(f(x+1)),orange,2)+dot(X(x),Y(f(x)),i?purple:teal)+dot(X(x+1),Y(f(x+1)),i?purple:teal)).join(""));
+    plot("ex-curve",{ymax:8,yticks:[0,2,4,6,8]},(X,Y)=>curve(X,Y,t=>t)+curve(X,Y,q,purple,"5 3")+[t=>t,q].map((f,i)=>line(X(x),Y(f(x)),X(x+1),Y(f(x)),i?purple:teal,2,"3 3")+line(X(x+1),Y(f(x)),X(x+1),Y(f(x+1)),orange,2)+dot(X(x),Y(f(x)),i?purple:teal)+dot(X(x+1),Y(f(x+1)),i?purple:teal)).join(""));
   }
   function sensitivity(){
     const da=get("ex-da"),db=get("ex-db");
@@ -72,22 +72,23 @@ function explore(doc, data, state, setModel) {
     const {a,b}=state(),rows=data.map(([x,y])=>{const pred=a*x+b,e=y-pred;return [x,y,pred,e,Math.abs(e),e*e]});
     const sums=rows.reduce((r,p)=>[r[0]+p[3],r[1]+p[4],r[2]+p[5]],[0,0,0]);
     const n=rows.length,mse=sums[2]/n;
-    $("ex-res-table").innerHTML=rows.map(r=>`<tr>${r.map((v,i)=>`<td>${i<2?v:nice(v,3)}</td>`).join("")}</tr>`).join("");
-    set("ex-totals",`Σe = ${nice(sums[0],3)}; MAE = ${nice(sums[1]/n,3)}; SSE = ${nice(sums[2],3)}; MSE = ${nice(mse,3)}`);
+    $("ex-res-table").innerHTML=rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${["","cell-observed","cell-predicted","cell-residual","","cell-square"][i]}">${i<2?v:nice(v,3)}</td>`).join("")}</tr>`).join("");
+    set("ed-sse",nice(sums[2],3));set("ed-mse",nice(mse,3));set("ex-totals",`Σe = ${nice(sums[0],3)}; MAE = ${nice(sums[1]/n,3)}; SSE = ${nice(sums[2],3)}; MSE = ${nice(mse,3)}`);
     const key=$("ex-metric").value;
     const values={mse,mae:sums[1]/n,sse:sums[2],sum:sums[0],rmse:Math.sqrt(mse)};
     set("ex-metric-value",`${key==="sum"?"Σe":key.toUpperCase()} = ${nice(values[key],3)}`);
     const notes={mse:["平均二乗残差","Mean squared residual"],mae:["平均絶対残差","Mean absolute residual"],sse:["二乗残差の総和","Sum of squared residuals"],sum:["正負が相殺されるため、精度指標には不適切","Signed errors cancel; not a valid accuracy measure"],rmse:["出力と同じ単位の二乗平均平方根誤差","Root mean squared error in output units"]};
-    set("ex-metric-note",tr(...notes[key]));set("ex-measure-chart",tr("MSE最小：0.560 / MAE 0.560 ｜ MAE最小：0.500 / MSE 0.575","Minimum MSE: 0.560 / MAE 0.560 | Minimum MAE: 0.500 / MSE 0.575"));
+    set("ex-metric-note",tr(...notes[key]));set("ex-measure-chart",tr("MSE最小の直線：MSE 0.560 / MAE 0.560 ｜ MAE最小の直線：MSE 0.575 / MAE 0.500","Minimum-MSE line: MSE 0.560 / MAE 0.560 | Minimum-MAE line: MSE 0.575 / MAE 0.500"));
+    plot("ed-measure-plot",{ymin:Math.min(-2,b,a*6+b),ymax:Math.max(10,b,a*6+b),yticks:[0,2,4,6,8,10]},(X,Y)=>curve(X,Y,x=>1.2*x+.8,gray,"5 4")+curve(X,Y,x=>1.25*x+.75,purple,"2 3")+curve(X,Y,x=>a*x+b,teal)+obs(X,Y));
     return values;
   }
 
   function inspectPoint(){
     const {a,b}=state(),i=Number($("ex-point").value),[x,y]=data[i],pred=a*x+b,e=y-pred;
-    set("ex-point-eq",`e = ${nice(y)} − (${nice(pred)}) = ${nice(e)}`);
+    set("ex-point-eq",`e = ${nice(y)} − (${nice(pred)}) = ${nice(e)}`);set("ed-observed",nice(y));set("ed-predicted",nice(pred));set("ed-residual",nice(e));
     set("ex-point-note",Math.abs(e)<1e-10?tr("観測値と予測値が一致します。","Observation matches prediction."):e>0?tr("正の残差：過小予測です。","Positive residual: underprediction."):tr("負の残差：過大予測です。","Negative residual: overprediction."));
     const lo=Math.min(-2,pred,a*6+b,b),hi=Math.max(12,pred,a*6+b,b),ymin=Math.floor(lo/4)*4,ymax=Math.ceil(hi/4)*4;
-    plot("ex-point-plot",{ymin,ymax,yticks:Array.from({length:5},(_,k)=>Math.round((ymin+(ymax-ymin)*k/4)*100)/100)},(X,Y)=>curve(X,Y,t=>a*t+b)+obs(X,Y)+line(X(x),Y(y),X(x),Y(pred),orange,3,"4 3")+dot(X(x),Y(y),blue,7)+dot(X(x),Y(pred),teal,5));
+    plot("ex-point-plot",{ymin,ymax,yticks:Array.from({length:5},(_,k)=>Math.round((ymin+(ymax-ymin)*k/4)*100)/100)},(X,Y)=>curve(X,Y,t=>a*t+b)+data.map(([u,w],k)=>k===i?"":`<circle cx="${X(u)}" cy="${Y(w)}" r="4" fill="${blue}" opacity=".45"/>`).join("")+line(X(x),Y(y),X(x),Y(pred),orange,3,"4 3")+dot(X(x),Y(y),blue,7)+`<circle cx="${X(x)}" cy="${Y(pred)}" r="5" fill="white" stroke="${teal}" stroke-width="2.5"/>`+text(X(x)+(x>3?-12:12),Y(y)-10,"y","middle",blue)+text(X(x)+(x>3?-12:12),Y(pred)+15,"ŷ","middle",teal));
   }
   function spaces(){
     const {a:aa,b:bb}=state(); $("ex-sa").value=aa;$("ex-sb").value=bb;

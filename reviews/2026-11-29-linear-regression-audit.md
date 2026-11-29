@@ -50,3 +50,11 @@ Implemented on the statistical-learning-labs branch: Gaussian and Laplace negati
 ### Second cycle delivery
 PR #3 merged at 33a339fd85253441659b711f24cbd9e5af5d1fb9. GitHub Actions run 46257823361 completed successfully: Python unittest, pure math kernel tests, integrated mock DOM, Chromium browser operations (including drag, statistical controls, playback and 375px overflow), and Notebook execution. Live GitHub Pages retrieval failed in the available web tool; deployment and human visual review remain unverified.
 CI: https://github.com/Shunsuke-max/data-science-lab/actions/runs/46257823361
+
+## Third cycle — editorial and visual quality
+- Reordered core sections: observations, model choices, parameters, one-point residual, loss, optimization. Advanced likelihood follows the data-generation explanation. Coordinate transformation precedes conditioning. Derivation precedes projection.
+- Rewrote major bilingual introductions; added learning goals, concrete tasks, summaries, symbol glossary, and selected mathematical typesetting. Kept advanced nonuniqueness as a disclosure.
+- Added 29 visual legend groups and a local comparison of the current line with OLS/LAD, a one-residual readout, sum/divide MSE visualization, interval and risk readouts. Corrected the orthogonality statement to apply only at the optimum.
+- Redesigned typography, spacing, semantic colors, chart legends, responsive controls, chapter navigation, and visible visited-section disclaimer. Scientific notebook styling, no decorative imagery or new dependencies.
+- Mock-DOM integration and anchor/order checks passed during development. CI includes real Chromium, screenshots at desktop/mobile and multiple viewport overflow checks. Screenshots are evidence for subsequent visual review; do not confuse automated checks with a human learning study.
+- Still open: full copyediting of every advanced note, every equation in MathML, color contrast and assistive technology audit, actual public Pages check, learner testing, and outstanding mathematical extension backlog.
