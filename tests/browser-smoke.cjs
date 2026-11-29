@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script src="([^"]+)"[^>]*><\/script>/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8'));
-assert.equal(scripts.length,3);
+assert.equal(scripts.length,5);
 const els={},writes={};
 for(const m of html.matchAll(/<(input|select|button|svg|output|div|p|tbody|small|label|span)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
  const tag=m[0],id=m[2];let inner="";
@@ -10,7 +10,7 @@ for(const m of html.matchAll(/<(input|select|button|svg|output|div|p|tbody|small
 els["ex-point"].value="2";els["ex-metric"].value="mse";
 const document={getElementById:id=>{assert(els[id],"Missing "+id);return els[id]},documentElement:{},querySelectorAll:()=>[]};
 const ctx=vm.createContext({document,console});
-vm.runInContext(scripts.join("\n")+"\nthis.lab={step,read:()=>({a,b,stopReason,hist:hist.length}),advancedLabs,exploreLabs};",ctx);
+vm.runInContext(scripts.join("\n")+"\nthis.lab={step,read:()=>({a,b,stopReason,hist:hist.length}),advancedLabs,exploreLabs,statisticalLabs,DSLMath};",ctx);
 const {lab}=ctx,near=(a,b)=>assert(Math.abs(a-b)<1e-8,a+" != "+b);
 assert.equal(els.mse.textContent,"2.750");
 els.optimal.onclick();assert.equal(els.mse.textContent,"0.560");assert.match(els["ex-space-eq"].textContent,/\(1.20, 0.80\)/);
@@ -30,4 +30,4 @@ for(const [x,y] of d){near(lab.advancedLabs.interpolation(x),y);near(lab.advance
 near(lab.advancedLabs.mse(d,...lab.advancedLabs.ols(d)),.56);near(lab.advancedLabs.lad(d)[0],1.25);
 els.optimal.onclick();assert.match(els["adv-geo-note"].textContent,/Σe = 0.000 · Σxe = 0.000/);
 assert(Object.values(els).every(e=>!e.innerHTML.includes("NaN")));
-console.log("Integrated regression and advanced labs: passed.");
+near(lab.DSLMath.t975(18),2.100922040);const result=lab.statisticalLabs.inference();assert(result.q.pi>result.q.ci);const models=lab.statisticalLabs.general();for(let i=1;i<models.length;i++)assert(models[i].train<=models[i-1].train+1e-8);assert(models.every(m=>Number.isFinite(m.test)));assert.equal(lab.statisticalLabs.collinear().length,3);assert(Object.values(els).every(e=>!e.innerHTML.includes("NaN")));console.log("Integrated regression and statistical learning labs: passed.");
