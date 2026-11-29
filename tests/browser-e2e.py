@@ -81,6 +81,42 @@ def main():
         assert page.evaluate("""[...document.querySelectorAll('input,select')].every(el => el.labels.length > 0 || el.hasAttribute('aria-label'))""")
         assert page.evaluate("""[...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))""")
         assert not errors, errors
+
+        # New standalone learning studio. Reuse a clean context to avoid language state.
+        studio = browser.new_page(viewport={"width": 1280, "height": 900})
+        studio.on("pageerror", lambda e: errors.append(str(e)))
+        studio.goto((ROOT / "studio.html").as_uri())
+        assert studio.locator("#st-eq").inner_text().endswith("3.10")
+        studio.locator("#st-best").click()
+        assert studio.locator("#st-metrics").inner_text().startswith("MSE\n0.560")
+        studio.locator('input[name="st-q0"][value="1"]').check()
+        studio.locator("#st-check0").click()
+        assert "正解" in studio.locator("#st-feedback0").inner_text()
+        studio.locator("#st-r").fill("-2")
+        assert "0.00" in studio.locator("#st-error-values").inner_text()
+        assert studio.locator("#st-error-values").inner_text().endswith("4.00")
+        studio.locator("#st-mode-deep").click()
+        assert studio.locator("#st-derive").is_visible()
+        assert not studio.locator("#st-prediction").is_visible()
+        studio.locator('[data-step="3"]').click()
+        assert "1.20" in studio.locator("#st-derive-copy").inner_text()
+        studio.locator("#st-penalty").select_option("lasso")
+        studio.locator("#st-lambda").fill("8")
+        assert "0.000" in studio.locator("#st-reg-values").inner_text()
+        assert "1.002117" in studio.locator("#st-real-values").inner_text()
+        studio.locator("#studio-lang").click()
+        assert studio.locator("html").get_attribute("lang") == "en"
+        studio.locator("#st-mode-all").click()
+        assert "Correct" in studio.locator("#st-feedback0").inner_text()
+        studio.locator("#st-teach").scroll_into_view_if_needed()
+        assert "1 / 5" in studio.locator("#st-progress").inner_text()
+        studio.locator("#st-prediction").screenshot(path=str(SHOTS / "studio-desktop-prediction.png"))
+        for width in (320, 375, 768):
+            studio.set_viewport_size({"width": width, "height": 900})
+            assert studio.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+        studio.locator("#st-prediction").screenshot(path=str(SHOTS / "studio-mobile-prediction.png"))
+        assert studio.evaluate("[...document.querySelectorAll('input,select,textarea')].every(el => el.labels.length > 0 || el.hasAttribute('aria-label'))")
+        assert not errors, errors
         browser.close()
 if __name__ == "__main__":
     main()

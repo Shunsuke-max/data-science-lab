@@ -51,3 +51,7 @@ CIはPython・模擬DOM・Chromium・Notebookの検証を実行する構成。�
 - [Statistical learning instructor guide](teaching/03-statistical-learning.md)
 
 The site uses native MathML for selected equations and remains a static, dependency-free browser lesson. The data and random samples are synthetic. The interactive test set is for instruction only, not a model-selection protocol.
+
+## Learning Studio / 学習スタジオ
+- [Learning Studio](studio.html): bilingual Explore, Deep Dive, Teach and All modes; shared prediction/parameter charts, live Python, guided OLS derivation, residual cancellation, regularization, five formative questions, and NIST Norris calibration observations.
+- [Studio instructor guide](teaching/04-studio-guide.md). All calculations run locally; no learner data is transmitted. NIST provenance is linked in the studio. Scores are formative only.
