@@ -2,8 +2,8 @@
 function advanced(doc,data,state,setModel){
   const $=id=>doc.getElementById(id),tr=(j,e)=>state().lang==="ja"?j:e, num=id=>Number($(id).value),put=(id,s)=>{$(id).textContent=s},fmt=(x,d=3)=>Math.abs(x)<1e-10?(0).toFixed(d):x.toFixed(d);
   const blue="#315c9e",teal="#087e83",orange="#b75a16",gray="#64748b",purple="#8552b1";
-  function ols(d){const n=d.length,mx=d.reduce((s,p)=>s+p[0],0)/n,my=d.reduce((s,p)=>s+p[1],0)/n,den=d.reduce((s,p)=>s+(p[0]-mx)**2,0),a=den?d.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/den:0;return [a,my-a*mx]}
-  function mse(d,a,b){return d.reduce((s,[x,y])=>s+(y-a*x-b)**2,0)/d.length}
+  function ols(d){const f=DSLMath.ols(d);return [f.a,f.b]}
+  function mse(d,a,b){return DSLMath.mse(d,x=>a*x+b)}
   function lad(d){let best=[0,0],v=Infinity;for(let i=0;i<d.length;i++)for(let j=i+1;j<d.length;j++){let [x,y]=d[i],[u,w]=d[j];if(x===u)continue;let a=(w-y)/(u-x),b=y-a*x,l=d.reduce((s,[t,z])=>s+Math.abs(z-a*t-b),0);if(l<v-1e-10){best=[a,b];v=l}}return best}
   const line=(x,y,u,v,c=gray,w=1,d="")=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="'+d+'"':""}/>`;
   const dot=(x,y,c=blue,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;

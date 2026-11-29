@@ -43,3 +43,11 @@ python -m playwright install chromium
 python tests/browser-e2e.py
 ```
 CIはPython・模擬DOM・Chromium・Notebookの検証を実行する構成。公開教材の表示はGitHub Pagesに依存します。進捗表示は訪問した節の記録であり、理解度の評価ではありません。
+
+## Statistical learning labs
+- `assets/math.js`: pure numerical routines (QR least squares, Student t quantiles, seeded sampling).
+- `assets/statistical-learning.js`: pointwise confidence and prediction intervals, sampling distribution, Gaussian/Laplace likelihood, polynomial train/test comparison, residual diagnostics, multicollinearity, computed loss surface and playback.
+- `tests/math-kernel.cjs`: independent numerical verification.
+- [Statistical learning instructor guide](teaching/03-statistical-learning.md)
+
+The site uses native MathML for selected equations and remains a static, dependency-free browser lesson. The data and random samples are synthetic. The interactive test set is for instruction only, not a model-selection protocol.

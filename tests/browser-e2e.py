@@ -23,10 +23,32 @@ def main():
         page.locator("#ex-a-number").fill("1.1")
         page.locator("#ex-a-number").press("Tab")
         assert "1.100" == page.locator("#av").inner_text()
+        handle = page.locator('#scatter [data-drag-param="b"]')
+        handle.scroll_into_view_if_needed()
+        box = handle.bounding_box()
+        old_b = page.locator("#bv").inner_text()
+        page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        page.mouse.down()
+        page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2 - 15, steps=5)
+        page.mouse.up()
+        assert page.locator("#bv").inner_text() != old_b
         page.locator("#adv-resample").click()
         page.locator("#lang").click()
         assert page.locator("html").get_attribute("lang") == "en"
         assert page.locator("#adv-stat").locator("circle").count() == 40
+        assert "95% CI" in page.locator("#sl-ci-note").inner_text()
+        assert "95% PI" in page.locator("#sl-ci-note").inner_text()
+        page.locator("#sl-resample").click()
+        before = page.locator("#sl-general-note").inner_text()
+        page.locator("#sl-degree").fill("8")
+        assert page.locator("#sl-general-note").inner_text() != before
+        page.locator("#sl-curved").check()
+        page.locator("#sl-hetero").check()
+        page.locator("#sl-rho").fill("0.999")
+        assert "β₁" in page.locator("#sl-collinear-note").inner_text()
+        page.locator("#sl-play").click()
+        page.locator("#sl-pause").click()
+        assert page.locator("#sl-play").get_attribute("aria-pressed") == "false"
         page.locator("#adv-present").click()
         assert page.locator("body").evaluate("(el) => el.classList.contains('presentation-mode')")
         page.locator("#adv-present").click()
