@@ -58,6 +58,8 @@ def main():
         assert page.locator("body").evaluate("(el) => el.classList.contains('presentation-mode')")
         page.locator("#adv-present").click()
         page.set_viewport_size({"width": 375, "height": 812})
+        SHOTS.mkdir(exist_ok=True)
+        page.screenshot(path=str(SHOTS / "mobile-smoke.png"))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), page.evaluate("({width:document.documentElement.scrollWidth, viewport:innerWidth, overflow:[...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+2).slice(0,12).map(e=>[e.tagName,e.id,e.className.toString()])})")
         assert not errors, errors
         # Screenshots are review evidence, not a claim of human visual approval.
