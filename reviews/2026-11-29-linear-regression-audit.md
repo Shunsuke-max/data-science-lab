@@ -39,3 +39,10 @@ Mock-DOM checks cover initial and optimal MSE, LAD comparison, shared parameter 
 
 ## Delivery
 PR #2 merged at a83d1391ea4488036f37cef04f2eafd1ec26c54c. CI: https://github.com/Shunsuke-max/data-science-lab/actions/runs/46256623947
+
+## Second improvement cycle — statistical learning
+Implemented on the statistical-learning-labs branch: Gaussian and Laplace negative log likelihood (common positive scale), exact numerical Student t quantiles, pointwise confidence/prediction intervals, 400-sample slope histogram, degree 0–9 QR polynomial fit with independent test data, mean misspecification/heteroscedasticity residual plots, collinearity experiment, contour/gradient overlay, computed oblique loss surface, playback, pointer manipulation of line handles, selected native MathML, cached t quantiles and sampling draws, skip link, improved labels and separate pure math kernel. New instructor guide and tests added.
+
+**Verification:** pure numerical and five-script mock DOM checks passed during development. Real Chromium and CI results are recorded separately after completion.
+
+**Still open:** fully centralized translation/fixtures and pure numerical architecture; systematic visual/accessibility audit across browsers and assistive technology; full mathematical typesetting; interactive rank-deficient/pseudoinverse and multivariate contribution labs; learner evaluation; licensing decision; additional real-world examples; actual deployment verification. No claim of completing every original backlog item.
